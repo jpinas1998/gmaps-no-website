@@ -1,14 +1,17 @@
 # gmaps-no-website
 
+Somewhere near you there is a bakery with 4.8 stars, a queue around the corner and, for a website, a
+blurry photo of the menu from 2016. This finds it.
+
 Drop a pin, set a radius and see which nearby businesses **have no website**, only use social
 media, or have a site that does not load. Each one gets a score you can understand and change,
 so you know where to start.
 
-It runs on your own computer and needs no account.
+It runs on your own computer and needs no account. There is no newsletter either.
 
 ![List of businesses next to a map with the search circle](docs/review.png)
 
-*The businesses in these screenshots are made up.*
+*The businesses in these screenshots are made up. Their website problems, sadly, are realistic.*
 
 > [!IMPORTANT]
 > This is a tool, not a service: the authors run nothing for you and are not responsible for what
@@ -27,7 +30,8 @@ playwright install chromium                          # Linux: add --with-deps
 gmaps-no-website dashboard
 ```
 
-The dashboard opens in your browser and asks for what it needs.
+The dashboard opens in your browser and asks for what it needs. The slowest step is downloading
+Chromium: a good moment for a coffee, ideally from a café with no website.
 
 <details>
 <summary>With Docker instead</summary>
@@ -46,24 +50,26 @@ user id is not 1000, start it with `APP_UID=$(id -u) docker compose up`.
 ### 1. Say where and what
 
 Search for a place or click the map, choose how far to go and add the kinds of business you want.
+It starts at 200 m, because the best client is the one you can visit in slippers.
 
 ![Search settings: place, radius, name and categories, next to the map](docs/setup.png)
 
 ### 2. Let it look
 
 Businesses appear as they are checked. You can stop at any time and keep what was found; the next
-search skips it.
+search skips it. It pauses between businesses on purpose, so let it stroll.
 
 ![A search in progress: checking 12 of 34](docs/search.png)
 
 ### 3. Decide
 
 Open a business to see why it has that score, then shortlist it, mark it as contacted or discard it.
-The next one opens by itself, and you can undo.
+The next one opens by itself, and you can undo. Think of a dating app where everyone is a plumber.
 
 ![Detail of a business with its score explained](docs/detail.png)
 
-Your notes and decisions are kept when you search again. Export any list to CSV or Excel.
+Your notes and decisions are kept when you search again. Export any list to CSV or Excel,
+for those who believe nothing is real until it is in a spreadsheet.
 
 ![Shortlist with a note on the selected business](docs/shortlist.png)
 
@@ -74,7 +80,7 @@ Your notes and decisions are kept when you search again. Export any list to CSV 
 | <kbd>/</kbd> | Filter by name or street |
 | <kbd>Esc</kbd> | Close the detail |
 
-It also fits on a small screen:
+It also fits on a small screen, which is more than some of the websites it finds can say:
 
 <img src="docs/phone.png" alt="The dashboard on a phone-sized screen" width="280">
 
@@ -112,7 +118,7 @@ categories:
 | Search in another language | Write `categories` as you would type them in Google Maps |
 | Use open data instead of Google Maps | `source: osm` |
 | Give more weight to what I sell | `scoring.points`; for example `no_https: 40` |
-| Leave big chains at the bottom | `scoring.franchise_blocklist` |
+| Leave big chains at the bottom (they have people for this) | `scoring.franchise_blocklist` |
 | Go slower, or see the browser working | `scraper.min_delay_s`, `scraper.headless: false` |
 | Keep photos or screenshots | `downloads.images`, `downloads.screenshots` |
 | Save the results somewhere else | `output_dir`, `db_path` |
@@ -132,21 +138,21 @@ See the [complete file](gmaps_no_website/config.example.yaml) for every option a
 
 ## The score
 
-A business adds the points of everything that applies to it. These are the defaults, and you can
-change all of them:
+A business adds the points of everything that applies to it. A high score is bad news for their
+website and good news for you. These are the defaults, and you can change all of them:
 
-| Finding | Points |
-| --- | --- |
-| No website | 50 |
-| OpenStreetMap lists no website | 30 |
-| Only Instagram, or only another social network | 40 or 35 |
-| The website does not load | 35 |
-| Not adapted to phones | 15 |
-| No HTTPS, no contact form, no direct contact link, no title or description, old copyright | 10 each |
-| Slow to load | 5 |
-| Many reviews | 20 |
-| Very well rated | 15 |
-| Belongs to a chain on your list | −40 |
+| Finding | Points | In other words |
+| --- | --- | --- |
+| No website | 50 | The landing page is the front door |
+| OpenStreetMap lists no website | 30 | Maybe there is none, maybe nobody wrote it down |
+| Only Instagram, or only another social network | 40 or 35 | The opening hours were in a story that expired yesterday |
+| The website does not load | 35 | There is a website. Technically |
+| Not adapted to phones | 15 | Pinch, zoom, sigh |
+| No HTTPS, no contact form, no direct contact link, no title or description, old copyright | 10 each | “© 2014. All rights reserved” |
+| Slow to load | 5 | You can read this table while you wait |
+| Many reviews | 20 | The whole neighbourhood has an opinion |
+| Very well rated | 15 | And it is a good one |
+| Belongs to a chain on your list | −40 | There is a department for this, with a budget |
 
 ## Good to know
 
@@ -156,6 +162,7 @@ change all of them:
   usually empty. The tool does not try to get around it.
 - Google cuts long lists short. A smaller radius or more searches per category find more.
 - Google changes its pages without notice, and a search may stop working until the tool is updated.
+  It is nothing personal.
 - If Google asks for a verification, the search stops. It is not bypassed.
 
 ## Your data
@@ -166,6 +173,8 @@ for the map and for the places you look up.
 
 ## Without the dashboard
 
+For those who think buttons are a phase:
+
 ```bash
 gmaps-no-website run                    # search with the current settings
 gmaps-no-website run --category cafe    # only one category
@@ -173,6 +182,8 @@ gmaps-no-website whatsapp --preview     # optional, see whatsapp/README.md
 ```
 
 ## Contributing
+
+Bug reports, ideas and better jokes are welcome.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the
 [changelog](CHANGELOG.md). Released under the [MIT licence](LICENSE). The project is not affiliated
