@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"   # new vulnerabilities, even without changes
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: playwright install --with-deps chromium
+      # Ubuntu blocks Chromium's sandbox for normal users by default.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: pytest --cov=gmaps_no_website --cov-report=term-missing
+
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -U pip && pip install -e ".[dev]"
+      - run: ruff check .
+      - run: mypy
+      - run: pip-audit --skip-editable
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP_UID: "1001"           # the owner of the files in the runner
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --detach
+      - name: The dashboard answers
+        run: curl --fail --silent --show-error --retry 10 --retry-all-errors http://localhost:8700/api/state
+      - name: Chromium starts with its sandbox
+        run: |
+          docker compose exec -T dashboard python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch(chromium_sandbox=True)
+              page = browser.new_page()
+              page.goto("data:text/html,<title>ok</title>")
+              assert page.title() == "ok"
+          PY
+      - if: failure()
+        run: docker compose logs

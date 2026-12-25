@@ -1,0 +1,132 @@
+# gmaps-no-website: everything you can adjust is in this file.
+#
+# 1. Fill in the four REQUIRED blocks below. The tool will not run without them.
+# 2. Leave the rest as it is, or change what you need: each option says what it does.
+# 3. Check your changes with:  gmaps-no-website check
+#
+# The dashboard edits this same file, so use whichever you prefer.
+# Lines starting with # are explanations and have no effect.
+
+
+# ── REQUIRED ─────────────────────────────────────────────────────────────────────
+
+# Read LEGAL.md first. Setting this to true means you accept that you alone are
+# responsible for how you use the tool and the data it collects.
+accept_terms: false
+
+# A name for the area, so you can recognise it. It also names the results folder.
+city: ""
+
+# The point to search around, and how far to go.
+# To get the numbers: right-click a place in Google Maps and copy the pair it shows.
+# The first one is the latitude and the second one the longitude.
+geo:
+  center_lat:            # for example 51.5117
+  center_lon:            # for example -0.1240
+  radius_m: 200          # metres, from 20 to 25000. Anything further away is ignored.
+
+# What kind of businesses to look for, one per line. For example:
+#   categories:
+#     - cafe
+#     - hairdresser
+categories: []
+
+
+# ── WHERE THE BUSINESSES COME FROM ───────────────────────────────────────────────
+
+# maps  Google Maps: more businesses, with ratings. Subject to Google's terms.
+#       Write the categories in any language, as you would type them in Google Maps.
+# osm   OpenStreetMap: open data and faster, but it misses many businesses.
+#       Use English categories (cafe, dentist, florist...) or a tag like shop=bakery.
+source: maps
+
+# How the Google Maps search behaves.
+scraper:
+  max_businesses: 100        # stop after this many new businesses; run again to go on
+  searches_per_category: 1   # raise it (try 7) to split the area and find more
+  max_concurrency: 2         # businesses analysed at the same time, from 1 to 4
+  min_delay_s: 1.5           # shortest and longest pause between businesses, in seconds;
+  max_delay_s: 4.0           # keep them generous to go easy on Google
+  scroll_pause_s: 2.0        # pause while the list of results loads
+  max_empty_scrolls: 3       # scrolls without news before the list counts as finished
+  nav_timeout_ms: 45000      # give up on a page after this many milliseconds
+  headless: true             # false shows the browser while it works
+  timezone: ""               # empty uses this computer's; or a name like Europe/London
+
+# How the OpenStreetMap search behaves.
+osm:
+  endpoint: https://overpass-api.de/api/interpreter   # any Overpass server works
+  retry_wait_s: 15.0         # seconds to wait when the server is busy
+
+
+# ── WHAT TO KEEP FROM EACH BUSINESS (Google Maps only) ───────────────────────────
+
+# Reviews: stars, date and text, never the author. Google only shows them to people
+# who are signed in, so expect none.
+reviews:
+  enabled: false
+  max_per_business: 20
+
+downloads:
+  images: false              # the cover photo
+  screenshots: false         # the Google Maps page and the website
+
+
+# ── HOW THE SCORE IS CALCULATED ──────────────────────────────────────────────────
+
+# A business adds the points of everything that applies to it. Change them to match
+# what matters to you; 0 ignores something and a negative number subtracts.
+scoring:
+  points:
+    no_website: 50           # Google Maps shows no website
+    website_not_listed: 30   # OpenStreetMap lists no website, but it may have one
+    only_instagram: 40       # its "website" is an Instagram profile
+    social_only: 35          # its "website" is another social network
+    broken_website: 35       # the website does not load
+    not_responsive: 15       # not adapted to phones
+    no_https: 10             # not secure
+    no_form: 10              # no contact form
+    no_cta: 10               # no link to call, email or write on WhatsApp
+    no_seo_metadata: 10      # no title or description for search engines
+    outdated_copyright: 10   # the copyright notice is old
+    slow_website: 5          # takes long to load
+    many_reviews: 20         # plenty of reviews
+    high_rating: 15          # very well rated
+    franchise: -40           # belongs to one of the chains listed below
+  slow_website_over_s: 4.0         # seconds to load before it counts as slow
+  outdated_copyright_years: 3      # years before the copyright counts as old
+  many_reviews_over: 150
+  high_rating_over: 4.7
+  # Chains, which rarely decide about their website locally. For example:
+  #   franchise_blocklist:
+  #     - Starbucks
+  franchise_blocklist: []
+
+
+# ── WRITING TO BUSINESSES THROUGH WHATSAPP WEB (optional) ────────────────────────
+
+# Used by `gmaps-no-website whatsapp`. See whatsapp/README.md.
+whatsapp:
+  enabled: false             # true to turn it on
+  max_people_per_day: 20     # most people you will write to in a day, across all runs
+  send_mode: manual          # manual: you press send. automatic: macOS only, presses Enter
+  batch_size: 20             # people per page
+  page: next                 # next continues where you left off; a number picks that page
+  auto_mode: false           # true goes through every page until the daily limit
+  include_landlines: false   # true also includes landline numbers
+  only_no_link: false        # true leaves out businesses with social media
+  priorities: [all]          # which values of the `priority` column to include
+  send_wait: 12.0            # automatic mode: seconds to wait before pressing Enter
+  between_messages: 4.0      # automatic mode: seconds between messages
+  contacts_file: whatsapp/contacts.csv
+  sent_log_file: whatsapp/sent_log.csv
+  state_file: whatsapp/campaign_state.json
+  page_history_file: whatsapp/pages.csv
+
+
+# ── WHERE THE RESULTS ARE SAVED ──────────────────────────────────────────────────
+
+# Relative to the project folder.
+output_dir: output
+db_path: data/scraper.db
+log_dir: logs

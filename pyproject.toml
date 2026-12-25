@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gmaps-no-website"
+description = "Find local businesses without their own website around a point"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dynamic = ["version"]
+dependencies = [
+    "beautifulsoup4>=4.12.3,<5",
+    "lxml>=6.1.0,<7",
+    "openpyxl>=3.1.5,<4",
+    "playwright>=1.60,<2",
+    "requests>=2.33.0,<3",
+    "ruamel.yaml>=0.18.6,<1",
+    "tzdata>=2025.1; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.18",
+    "pip-audit>=2.9",
+    "pytest>=9.0.3,<10",
+    "pytest-cov>=6",
+    "ruff>=0.14",
+    "types-openpyxl",
+    "types-requests",
+]
+
+[project.scripts]
+gmaps-no-website = "gmaps_no_website.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "gmaps_no_website.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["gmaps_no_website*"]
+
+[tool.setuptools.package-data]
+gmaps_no_website = ["config.example.yaml", "db/schema.sql", "web/static/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = ["browser: needs Chromium (playwright install chromium)"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "C90", "UP", "SIM", "S", "ASYNC", "RUF"]
+# RUF001-003: typographic dashes and quotes are used on purpose.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S603", "S608"]
+"gmaps_no_website/whatsapp.py" = ["C901", "S603", "S607", "BLE001"]
+
+[tool.mypy]
+files = ["gmaps_no_website"]
+disallow_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["gmaps_no_website.whatsapp"]
+disallow_untyped_defs = false

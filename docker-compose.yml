@@ -1,0 +1,14 @@
+services:
+  dashboard:
+    build: .
+    user: "${APP_UID:-1000}"
+    init: true
+    shm_size: 1gb
+    ports:
+      - "127.0.0.1:8700:8700"   # only this computer: the dashboard has no password
+    volumes:
+      - .:/data
+    # Chromium needs to create namespaces for its sandbox. The process is not root and
+    # cannot gain privileges, so it never holds this capability itself.
+    cap_add: [SYS_ADMIN]
+    security_opt: ["no-new-privileges:true"]

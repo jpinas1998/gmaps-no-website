@@ -1,0 +1,26 @@
+# Your settings and results: never publish them
+config/
+data/
+output/
+logs/
+whatsapp/*
+!whatsapp/README.md
+
+# Python and tools
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+build/
+dist/
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# System and editor
+.DS_Store
+.idea/
+.vscode/

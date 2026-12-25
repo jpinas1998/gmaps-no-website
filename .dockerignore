@@ -1,0 +1,7 @@
+# Only what the image needs. Settings and results never go in.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!gmaps_no_website
+**/__pycache__
